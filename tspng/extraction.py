@@ -166,6 +166,56 @@ def extract_from_url(url: str) -> Metadata:
     return Metadata.load(io.BytesIO(img_data))
 
 
+def extract_thumbnails(
+    src: os.PathLike[str] | Sequence[os.PathLike[str]],
+    dst: os.PathLike[str] | None = None,
+    dst_file_ext: str = PNG_FILE_EXT,
+    original: os.PathLike[str] | None = None,
+    originals: Sequence[os.PathLike[str] | None] | None = None,
+    padding: int = DEFAULT_PADDING,
+) -> Sequence[Path] | dict[str, Sequence[Path]]:
+    """
+    Creates a separate image, or thumbnail, for each annotation in the TS PNG.
+
+    Parameters:
+        dst (os.PathLike[str]): The destination directory for the thumbnails.
+            If `None`, then a directory with the same name as the source TS PNG
+            file will be created in the same directory as the TS PNG file.
+        dst_file_ext (str): The file extension for the thumbnail image file.
+            This also determines the destination image file format.
+        original (os.PathLike[str], None): The path to the original image file.
+            If `None`, then the TS PNG will be used as the original image file. The
+            TS PNG can be a different size from the original image with inference
+            and include compression artifacts. If not `None`, then the thumbnails
+            are extracted from the original image based on the embedded annotations
+            in the TS PNG.
+        originals (Sequence[os.PathLike[str], None], None): A list of paths to
+            the original image file instead of the TS PNG file.
+        padding (int): The space in pixels (px) between the bounding box of the
+            annotation and the thumbnail image edges.
+        path (str): Path to a file as a string.
+
+    Returns:
+        (Sequence[Path]): A list of Paths to each thumbnail image.
+    """
+    if isinstance(src, os.PathLike) and os.path.isfile(src):
+        return extract_thumbnails_from_file(
+            src, dst=dst, dst_file_ext=dst_file_ext, original=original, padding=padding
+        )
+    elif isinstance(src, list):
+        return extract_thumbnails_from_files(
+            src,
+            dst=dst,
+            dst_file_ext=dst_file_ext,
+            originals=originals,
+            padding=padding,
+        )
+    else:
+        msg = f"{src} is not a file or list of files."
+        LOGGER.error(msg)
+        raise TypeError(msg)
+
+
 def extract_thumbnails_from_file(
     path: os.PathLike[str],
     dst: os.PathLike[str] | None = None,

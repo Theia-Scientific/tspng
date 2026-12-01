@@ -7,7 +7,7 @@ import typer
 from collections.abc import Sequence
 from pathlib import Path
 from pydantic import TypeAdapter
-from tspng import __app_name__, __version__, extraction, implantation
+from tspng import __app_name__, __version__, extraction, implantation, PNG_FILE_EXT
 from tspng.schema.data import Meta as Metadata
 from tspng.schema.ts import FILE_EXT as TS_FILE_EXT
 from typing import Annotated
@@ -66,17 +66,35 @@ def extract_thumbnails(
     output: Annotated[
         Path | None, typer.Option("-o", "--output", help="Destination for thumbnails")
     ] = None,
+    output_file_ext: Annotated[
+        str,
+        typer.Option(
+            "-O",
+            "--output-file-ext",
+            help=(
+                "The file extension for each thumbnail image file. The "
+                "extension also determines the image file format."
+            ),
+        ),
+    ] = PNG_FILE_EXT,
     padding: Annotated[
         int,
         typer.Option(
             "-p",
             "--padding",
-            help="The space between the object's bounding box and the thumbnail image border.",
+            help=(
+                "The space between the object's bounding box and the thumbnail "
+                "image border."
+            ),
         ),
     ] = extraction.DEFAULT_PADDING,
 ):
     extractions = extraction.extract_thumbnails_from_file(
-        png, dst=output, original=original, padding=padding
+        png,
+        dst=output,
+        dst_file_ext=output_file_ext,
+        original=original,
+        padding=padding,
     )
     print(
         TypeAdapter(Sequence[Path])

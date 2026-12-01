@@ -169,6 +169,7 @@ def extract_from_url(url: str) -> Metadata:
 def extract_thumbnails_from_file(
     path: os.PathLike[str],
     dst: os.PathLike[str] | None = None,
+    dst_file_ext: str = PNG_FILE_EXT,
     original: os.PathLike[str] | None = None,
     padding: int = DEFAULT_PADDING,
 ) -> Sequence[Path]:
@@ -179,6 +180,8 @@ def extract_thumbnails_from_file(
         dst (os.PathLike[str]): The destination directory for the thumbnails.
             If `None`, then a directory with the same name as the source TS PNG
             file will be created in the same directory as the TS PNG file.
+        dst_file_ext (str): The file extension for the thumbnail image file.
+            This also determines the destination image file format.
         original (os.PathLike[str], None): The path to the original image file.
             If `None`, then the TS PNG will be used as the original image file. The
             TS PNG can be a different size from the original image with inference
@@ -192,6 +195,11 @@ def extract_thumbnails_from_file(
     Returns:
         (Sequence[Path]): A list of Paths to each thumbnail image.
     """
+    if not os.path.exists(path):
+        LOGGER.error(f"The '{path}' path does not exist.")
+    if not os.path.isfile(path):
+        LOGGER.error(f"The '{path}' path is not a file.")
+        raise IsADirectoryError(errno.EISDIR, os.strerror(errno.EISDIR), path)
     metadata = extract_from_file(path)
     annotations: list[v2.Annotation] = []
     fov: v2.FieldOfView | None = None
@@ -250,7 +258,7 @@ def extract_thumbnails_from_file(
         )
         LOGGER.debug(f"{left=}, {upper=}, {right=}, {left=}")
         cropped = im.crop((left, upper, right, lower))
-        dst_file_path = dst_dir.joinpath(f"{annotation.id}.png")
+        dst_file_path = dst_dir.joinpath(f"{annotation.id}{dst_file_ext}")
         cropped.save(dst_file_path)
         dst_file_paths.append(dst_file_path)
     return dst_file_paths
@@ -259,6 +267,7 @@ def extract_thumbnails_from_file(
 def extract_thumbnails_from_files(
     paths: Sequence[os.PathLike[str]],
     dst: os.PathLike[str] | None = None,
+    dst_file_ext: str = PNG_FILE_EXT,
     originals: Sequence[os.PathLike[str] | None] | None = None,
     padding: int = DEFAULT_PADDING,
 ) -> dict[str, Sequence[Path]]:
@@ -269,6 +278,8 @@ def extract_thumbnails_from_files(
         dst (os.PathLike[str]): The destination directory for the thumbnails.
             If `None`, then a directory with the same name as the source TS PNG
             file will be created in the same directory as the TS PNG file.
+        dst_file_ext (str): The file extension for the thumbnail image file.
+            This also determines the destination image file format.
         originals (Sequence[os.PathLike[str], None], None): A list of paths to
             the original image file instead of the TS PNG file.
         padding (int): The space in pixels (px) between the bounding box of the
@@ -286,7 +297,7 @@ def extract_thumbnails_from_files(
         orgs = originals
     for path, original in zip(paths, orgs):
         thumbnails = extract_thumbnails_from_file(
-            path, dst=dst, original=original, padding=padding
+            path, dst=dst, dst_file_ext=dst_file_ext, original=original, padding=padding
         )
         results[str(path)] = thumbnails
     return results

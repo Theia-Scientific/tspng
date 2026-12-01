@@ -1,16 +1,14 @@
 #!/usr/bin/env python3
 
 import logging
-import os
 import sys
 import typer
 
 from pathlib import Path
 from pydantic import TypeAdapter
-from PIL import Image
 from tspng import __app_name__, __version__, extraction, implantation
 from tspng.schema.data import Meta as Metadata
-from tspng.schema.ts import FILE_EXT as TS_FILE_EXT, v2
+from tspng.schema.ts import FILE_EXT as TS_FILE_EXT
 from typing import Annotated
 
 LOGGER: logging.Logger = logging.getLogger(__name__)
@@ -64,41 +62,9 @@ def thumbnails(
     ] = 10,
 ):
     for input in inputs:
-        metadata = extraction.extract_from_file(input)
-        annotations: list[v2.Annotation] = []
-        for embedded in metadata.embedded:
-            if isinstance(embedded.data, v2.Json):
-                annotations.extend(embedded.data.annotations)
-        dst_dir = input.parent.joinpath(input.stem)
-        LOGGER.debug(f"{dst_dir=}")
-        os.makedirs(dst_dir, exist_ok=True)
-        im = Image.open(input)
-        image_width_px, image_height_px = im.size
-        LOGGER.debug(f"{image_height_px=}")
-        LOGGER.debug(f"{image_width_px=}")
-        for index, annotation in enumerate(annotations):
-            LOGGER.debug(f"{annotation=}")
-            x_px = int(annotation.x.n * image_width_px)
-            LOGGER.debug(f"{x_px=}")
-            y_px = int(annotation.y.n * image_height_px)
-            LOGGER.debug(f"{y_px=}")
-            width_px = int(annotation.width.n * image_width_px)
-            LOGGER.debug(f"{width_px=}")
-            height_px = int(annotation.height.n * image_height_px)
-            LOGGER.debug(f"{height_px=}")
-            left = max(0, x_px - int(padding / 2))
-            right = min(
-                int(image_width_px),
-                x_px + width_px + int(padding / 2),
-            )
-            upper = max(0, y_px - int(padding / 2))
-            lower = min(
-                int(image_height_px),
-                y_px + height_px + int(padding / 2),
-            )
-            LOGGER.debug(f"{left=}, {upper=}, {right=}, {left=}")
-            cropped = im.crop((left, upper, right, lower))
-            cropped.save(dst_dir.joinpath(f"{index}.png"))
+        thumbnails = extraction.extract_thumbnails_from_file(input, padding=padding)
+        for thumbnail in thumbnails:
+            print(thumbnail)
 
 
 @app.command()

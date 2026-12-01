@@ -8,8 +8,10 @@ import urllib.request
 
 from collections.abc import Sequence
 from pathlib import Path
+from PIL import Image
 from tspng import PNG_FILE_EXT
 from tspng.schema.data import Meta as Metadata
+from tspng.schema.ts import v2
 from urllib.parse import urlparse
 
 LOGGER: logging.Logger = logging.getLogger(__name__)
@@ -166,3 +168,52 @@ def extract_from_url(url: str) -> Metadata:
     response = urllib.request.urlopen(url)
     img_data = response.read()
     return Metadata.load(io.BytesIO(img_data))
+
+
+def extract_thumbnails_from_file(
+    path: os.PathLike[str], dst: os.PathLike[str] | None = None, padding: int = 10
+) -> Sequence[Path]:
+    metadata = extract_from_file(path)
+    annotations: list[v2.Annotation] = []
+    for embedded in metadata.embedded:
+        if isinstance(embedded.data, v2.Json):
+            annotations.extend(embedded.data.annotations)
+    src = Path(path)
+    LOGGER.debug(f"{src=}")
+    if dst is None:
+        dst_dir = src.parent.joinpath(src.stem)
+    else:
+        dst_dir = Path(dst)
+    LOGGER.debug(f"{dst_dir=}")
+    os.makedirs(dst_dir, exist_ok=True)
+    im = Image.open(src)
+    image_width_px, image_height_px = im.size
+    LOGGER.debug(f"{image_height_px=}")
+    LOGGER.debug(f"{image_width_px=}")
+    dst_file_paths: list[Path] = []
+    for index, annotation in enumerate(annotations):
+        LOGGER.debug(f"{annotation=}")
+        x_px = int(annotation.x.n * image_width_px)
+        LOGGER.debug(f"{x_px=}")
+        y_px = int(annotation.y.n * image_height_px)
+        LOGGER.debug(f"{y_px=}")
+        width_px = int(annotation.width.n * image_width_px)
+        LOGGER.debug(f"{width_px=}")
+        height_px = int(annotation.height.n * image_height_px)
+        LOGGER.debug(f"{height_px=}")
+        left = max(0, x_px - int(padding / 2))
+        right = min(
+            int(image_width_px),
+            x_px + width_px + int(padding / 2),
+        )
+        upper = max(0, y_px - int(padding / 2))
+        lower = min(
+            int(image_height_px),
+            y_px + height_px + int(padding / 2),
+        )
+        LOGGER.debug(f"{left=}, {upper=}, {right=}, {left=}")
+        cropped = im.crop((left, upper, right, lower))
+        dst_file_path = dst_dir.joinpath(f"{index}.png")
+        cropped.save(dst_file_path)
+        dst_file_paths.append(dst_file_path)
+    return dst_file_paths

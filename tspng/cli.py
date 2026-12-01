@@ -53,7 +53,10 @@ def extract(
 
 @app.command()
 def thumbnails(
-    inputs: Annotated[list[Path], typer.Argument(help="PNG image files.")],
+    png: Annotated[Path, typer.Argument(help="The TS PNG image file.")],
+    original: Annotated[
+        Path | None, typer.Argument(help="The original image file.")
+    ] = None,
     output: Annotated[
         Path | None, typer.Option("-o", "--output", help="Destination for thumbnails")
     ] = None,
@@ -66,11 +69,11 @@ def thumbnails(
         ),
     ] = extraction.DEFAULT_PADDING,
 ):
-    extractions = extraction.extract_thumbnails_from_files(
-        inputs, dst=output, padding=padding
+    extractions = extraction.extract_thumbnails_from_file(
+        png, dst=output, original=original, padding=padding
     )
     print(
-        TypeAdapter(dict[str, Sequence[Path]])
+        TypeAdapter(Sequence[Path])
         .dump_json(extractions, exclude_none=True)
         .decode("UTF-8")
     )

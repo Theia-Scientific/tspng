@@ -187,9 +187,14 @@ def extract_thumbnails_from_file(
     """
     metadata = extract_from_file(path)
     annotations: list[v2.Annotation] = []
+    fov: v2.FieldOfView | None = None
     for embedded in metadata.embedded:
         if isinstance(embedded.data, v2.Json):
             annotations.extend(embedded.data.annotations)
+            fov = embedded.data.field_of_view
+            break
+    LOGGER.debug(f"{len(annotations)=}")
+    LOGGER.debug(f"{fov=}")
     src = Path(path)
     LOGGER.debug(f"{src=}")
     if dst is None:
@@ -202,16 +207,26 @@ def extract_thumbnails_from_file(
     image_width_px, image_height_px = im.size
     LOGGER.debug(f"{image_height_px=}")
     LOGGER.debug(f"{image_width_px=}")
+    if fov is None:
+        fov_xywh_px = (0, 0, image_width_px, image_height_px)
+    else:
+        fov_xywh_px = (
+            int(fov.x.n * image_width_px),
+            int(fov.y.n * image_height_px),
+            int(fov.width.n * image_width_px),
+            int(fov.height.n * image_height_px),
+        )
+    LOGGER.debug(f"{fov_xywh_px=}")
     dst_file_paths: list[Path] = []
     for annotation in annotations:
         LOGGER.debug(f"{annotation=}")
-        x_px = int(annotation.x.n * image_width_px)
+        x_px = int(fov_xywh_px[0] + annotation.x.n * fov_xywh_px[2])
         LOGGER.debug(f"{x_px=}")
-        y_px = int(annotation.y.n * image_height_px)
+        y_px = int(fov_xywh_px[1] + annotation.y.n * fov_xywh_px[3])
         LOGGER.debug(f"{y_px=}")
-        width_px = int(annotation.width.n * image_width_px)
+        width_px = int(annotation.width.n * fov_xywh_px[2])
         LOGGER.debug(f"{width_px=}")
-        height_px = int(annotation.height.n * image_height_px)
+        height_px = int(annotation.height.n * fov_xywh_px[3])
         LOGGER.debug(f"{height_px=}")
         left = max(0, x_px - int(padding / 2))
         right = min(

@@ -14,6 +14,7 @@ from tspng.schema.data import Meta as Metadata
 from tspng.schema.ts import v2
 from urllib.parse import urlparse
 
+DEFAULT_PADDING: int = 10
 LOGGER: logging.Logger = logging.getLogger(__name__)
 
 
@@ -171,7 +172,9 @@ def extract_from_url(url: str) -> Metadata:
 
 
 def extract_thumbnails_from_file(
-    path: os.PathLike[str], dst: os.PathLike[str] | None = None, padding: int = 10
+    path: os.PathLike[str],
+    dst: os.PathLike[str] | None = None,
+    padding: int = DEFAULT_PADDING,
 ) -> Sequence[Path]:
     metadata = extract_from_file(path)
     annotations: list[v2.Annotation] = []

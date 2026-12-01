@@ -59,10 +59,11 @@ def thumbnails(
     padding: Annotated[
         int,
         typer.Option(
+            "-p",
             "--padding",
             help="The space between the object's bounding box and the thumbnail image border.",
         ),
-    ] = 10,
+    ] = extraction.DEFAULT_PADDING,
 ):
     for input in inputs:
         thumbnails = extraction.extract_thumbnails_from_file(

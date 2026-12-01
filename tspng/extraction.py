@@ -225,7 +225,7 @@ def extract_thumbnails_from_file(
         )
         LOGGER.debug(f"{left=}, {upper=}, {right=}, {left=}")
         cropped = im.crop((left, upper, right, lower))
-        dst_file_path = dst_dir.joinpath(f"{annotation.index}.png")
+        dst_file_path = dst_dir.joinpath(f"{annotation.id}.png")
         cropped.save(dst_file_path)
         dst_file_paths.append(dst_file_path)
     return dst_file_paths

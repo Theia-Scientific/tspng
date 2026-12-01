@@ -203,7 +203,7 @@ def extract_thumbnails_from_file(
     LOGGER.debug(f"{image_height_px=}")
     LOGGER.debug(f"{image_width_px=}")
     dst_file_paths: list[Path] = []
-    for index, annotation in enumerate(annotations):
+    for annotation in annotations:
         LOGGER.debug(f"{annotation=}")
         x_px = int(annotation.x.n * image_width_px)
         LOGGER.debug(f"{x_px=}")
@@ -225,7 +225,7 @@ def extract_thumbnails_from_file(
         )
         LOGGER.debug(f"{left=}, {upper=}, {right=}, {left=}")
         cropped = im.crop((left, upper, right, lower))
-        dst_file_path = dst_dir.joinpath(f"{index}.png")
+        dst_file_path = dst_dir.joinpath(f"{annotation.index}.png")
         cropped.save(dst_file_path)
         dst_file_paths.append(dst_file_path)
     return dst_file_paths

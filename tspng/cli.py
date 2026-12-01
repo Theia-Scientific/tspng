@@ -18,7 +18,7 @@ PREFIX: str = f"{__app_name__.upper()}"
 
 app = typer.Typer()
 extract_app = typer.Typer()
-app.add_typer(extract_app, name="extract")
+app.add_typer(extract_app, help="Read data from PNG files.", name="extract")
 
 
 def map_verbosity(count: int) -> str:
@@ -85,7 +85,7 @@ def extract_thumbnails(
     )
 
 
-@app.command()
+@app.command(help="Write data to PNG image files.")
 def implant(
     data_file: Annotated[Path, typer.Argument(help="A data file.")],
     png_file: Annotated[Path, typer.Argument(help="A PNG image file.")],

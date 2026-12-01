@@ -17,6 +17,8 @@ LOGGER: logging.Logger = logging.getLogger(__name__)
 PREFIX: str = f"{__app_name__.upper()}"
 
 app = typer.Typer()
+extract_app = typer.Typer()
+app.add_typer(extract_app, name="extract")
 
 
 def map_verbosity(count: int) -> str:
@@ -35,8 +37,10 @@ def version_callback(value: bool):
         raise typer.Exit()
 
 
-@app.command()
-def extract(
+@extract_app.command(
+    help="Extract meta and embedded data from TS PNG files.", name="data"
+)
+def extract_data(
     inputs: Annotated[list[Path], typer.Argument(help="PNG image files.")],
 ):
     extractions = extraction.extract_from_files(inputs)
@@ -51,8 +55,10 @@ def extract(
         print(extractions[key].model_dump_json(exclude_none=True))
 
 
-@app.command()
-def thumbnails(
+@extract_app.command(
+    help="Extract object images, aka thumbnails, from TS PNG files.", name="thumbnails"
+)
+def extract_thumbnails(
     png: Annotated[Path, typer.Argument(help="The TS PNG image file.")],
     original: Annotated[
         Path | None, typer.Argument(help="The original image file.")

@@ -53,6 +53,9 @@ def extract(
 @app.command()
 def thumbnails(
     inputs: Annotated[list[Path], typer.Argument(help="PNG image files.")],
+    output: Annotated[
+        Path | None, typer.Option("-o", "--output", help="Destination for thumbnails")
+    ] = None,
     padding: Annotated[
         int,
         typer.Option(
@@ -62,7 +65,9 @@ def thumbnails(
     ] = 10,
 ):
     for input in inputs:
-        thumbnails = extraction.extract_thumbnails_from_file(input, padding=padding)
+        thumbnails = extraction.extract_thumbnails_from_file(
+            input, dst=output, padding=padding
+        )
         for thumbnail in thumbnails:
             print(thumbnail)
 

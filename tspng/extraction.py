@@ -66,7 +66,6 @@ def extract_from_bytes(buffer: io.BytesIO) -> Metadata:
 
     Parameters:
         buffer (BytesIO): Path to a byte stream
-        mime_type (str, None): Optional; Media type of data
 
     Returns:
         (Metadata): A dictionary-like object containing the metadata from the TS
@@ -85,7 +84,6 @@ def extract_from_file(path: os.PathLike[str]) -> Metadata:
 
     Parameters:
         path (str): Path to a file as a string
-        mime_type (str, None): Optional; Media type of data
 
     Returns:
         (Metadata): A dictionary-like object containing the TS PNG file metadata
@@ -111,7 +109,6 @@ def extract_from_files(paths: Sequence[os.PathLike[str]]) -> dict[str, Metadata]
 
     Parameters:
         path (list[str]): List of file paths
-        mime_type (str, None): Optional; Media type of the embedded data
 
     Returns:
         (dict): Dictionary containing metadata of each file
@@ -129,7 +126,6 @@ def extract_from_folder(path: os.PathLike[str]) -> dict[str, Metadata]:
 
     Parameters:
         path (str): A path to a folder
-        mime_type (str, None): Optional; Media type of the embedded data
 
     Returns:
         (Metadata): A dictionary-like object containing the metadata of each file
@@ -158,7 +154,6 @@ def extract_from_url(url: str) -> Metadata:
 
     Parameters:
         url (str): URL to a TS PNG file
-        mime_type (str): Optional; Media type of the embedded data
 
     Returns:
         (Metadata): An dictionary-like object containing the file metadata
@@ -176,6 +171,18 @@ def extract_thumbnails_from_file(
     dst: os.PathLike[str] | None = None,
     padding: int = DEFAULT_PADDING,
 ) -> Sequence[Path]:
+    """
+    Creates a separate image, or thumbnail, for each annotation in the TS PNG.
+
+    Parameters:
+        path (str): Path to a file as a string
+
+    Returns:
+        (Metadata): An dictionary-like object containing the file metadata
+
+    Raises:
+        Exception: If the image cannot be obtained from the URL
+    """
     metadata = extract_from_file(path)
     annotations: list[v2.Annotation] = []
     for embedded in metadata.embedded:

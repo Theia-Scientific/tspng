@@ -222,7 +222,7 @@ def extract_thumbnails_from_file(
         )
     LOGGER.debug(f"{fov_xywh_px=}")
     if dst is None:
-        dst_dir = src.parent.joinpath(src.stem)
+        dst_dir = src.parent.joinpath(src.stem.replace(".ts", ""))
     else:
         dst_dir = Path(dst)
     LOGGER.debug(f"{dst_dir=}")

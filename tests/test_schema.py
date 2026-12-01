@@ -578,3 +578,47 @@ def test_metadata_load_no_metadata(empty_png_path: Path, mocker: MockerFixture):
     )
     with pytest.raises(MetadataNotFound):
         _ = Metadata.load(empty_png_path)
+
+
+def test_ts_v2_annotation_id():
+    uuid_annotation = v2.Annotation(
+        confidence=1.0,
+        database_id=1,
+        height=v2.Number(e=100.0, n=1.0, px=100),
+        label=v2.Class(id=0, name="Object"),
+        segmentation=[],
+        uuid="UUID-0000",
+        width=v2.Number(e=100.0, n=1.0, px=100),
+        x=v2.Number(e=0.0, n=0.0, px=0),
+        y=v2.Number(e=0.0, n=0.0, px=0),
+    )
+    assert uuid_annotation.id == "UUID-0000"
+
+    index_annotation = v2.Annotation(
+        confidence=1.0,
+        database_id=1,
+        height=v2.Number(e=100.0, n=1.0, px=100),
+        index=1010,
+        label=v2.Class(id=0, name="Object"),
+        segmentation=[],
+        uuid="UUID-0000",
+        width=v2.Number(e=100.0, n=1.0, px=100),
+        x=v2.Number(e=0.0, n=0.0, px=0),
+        y=v2.Number(e=0.0, n=0.0, px=0),
+    )
+    assert index_annotation.id == str(1010)
+
+    tracking_annotation = v2.Annotation(
+        confidence=1.0,
+        database_id=1,
+        height=v2.Number(e=100.0, n=1.0, px=100),
+        index=1010,
+        label=v2.Class(id=0, name="Object"),
+        segmentation=[],
+        tracking_id=1234,
+        uuid="UUID-0000",
+        width=v2.Number(e=100.0, n=1.0, px=100),
+        x=v2.Number(e=0.0, n=0.0, px=0),
+        y=v2.Number(e=0.0, n=0.0, px=0),
+    )
+    assert tracking_annotation.id == str(1234)

@@ -244,9 +244,14 @@ def extract_thumbnails_from_file(
 
     Returns:
         (Sequence[Path]): A list of Paths to each thumbnail image.
+
+    Raises:
+        FileNotFoundError: File not found.
+        IsADirectoryError: Path is to a directory instead of a file.
     """
     if not os.path.exists(path):
         LOGGER.error(f"The '{path}' path does not exist.")
+        raise FileNotFoundError(errno.ENOENT, os.strerror(errno.ENOENT), path)
     if not os.path.isfile(path):
         LOGGER.error(f"The '{path}' path is not a file.")
         raise IsADirectoryError(errno.EISDIR, os.strerror(errno.EISDIR), path)

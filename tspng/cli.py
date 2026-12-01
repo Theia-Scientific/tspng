@@ -4,6 +4,7 @@ import logging
 import sys
 import typer
 
+from collections.abc import Sequence
 from pathlib import Path
 from pydantic import TypeAdapter
 from tspng import __app_name__, __version__, extraction, implantation
@@ -65,12 +66,14 @@ def thumbnails(
         ),
     ] = extraction.DEFAULT_PADDING,
 ):
-    for input in inputs:
-        thumbnails = extraction.extract_thumbnails_from_file(
-            input, dst=output, padding=padding
-        )
-        for thumbnail in thumbnails:
-            print(thumbnail)
+    extractions = extraction.extract_thumbnails_from_files(
+        inputs, dst=output, padding=padding
+    )
+    print(
+        TypeAdapter(dict[str, Sequence[Path]])
+        .dump_json(extractions, exclude_none=True)
+        .decode("UTF-8")
+    )
 
 
 @app.command()

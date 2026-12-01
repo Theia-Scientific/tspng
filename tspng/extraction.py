@@ -175,13 +175,15 @@ def extract_thumbnails_from_file(
     Creates a separate image, or thumbnail, for each annotation in the TS PNG.
 
     Parameters:
-        path (str): Path to a file as a string
+        dst (os.PathLike[str]): The destination directory for the thumbnails.
+            If `None`, then a directory with the same name as the source TS PNG
+            file will be created in the same directory as the TS PNG file.
+        padding (int): The space in pixels (px) between the bounding box of the
+            annotation and the thumbnail image edges.
+        path (str): Path to a file as a string.
 
     Returns:
-        (Metadata): An dictionary-like object containing the file metadata
-
-    Raises:
-        Exception: If the image cannot be obtained from the URL
+        (Sequence[Path]): A list of Paths to each thumbnail image.
     """
     metadata = extract_from_file(path)
     annotations: list[v2.Annotation] = []
@@ -227,3 +229,30 @@ def extract_thumbnails_from_file(
         cropped.save(dst_file_path)
         dst_file_paths.append(dst_file_path)
     return dst_file_paths
+
+
+def extract_thumbnails_from_files(
+    paths: Sequence[os.PathLike[str]],
+    dst: os.PathLike[str] | None = None,
+    padding: int = DEFAULT_PADDING,
+) -> dict[str, Sequence[Path]]:
+    """
+    Creates a separate image, or thumbnail, for each annotation in the TS PNG.
+
+    Parameters:
+        dst (os.PathLike[str]): The destination directory for the thumbnails.
+            If `None`, then a directory with the same name as the source TS PNG
+            file will be created in the same directory as the TS PNG file.
+        padding (int): The space in pixels (px) between the bounding box of the
+            annotation and the thumbnail image edges.
+        paths (Sequence[str]): The paths to files as a string
+
+    Returns:
+        (dist[str, Sequence[Path]]): A dictionary object of the paths for each
+        thumbnail image grouped by the path of the source TS PNG file.
+    """
+    results: dict[str, Sequence[Path]] = {}
+    for path in paths:
+        thumbnails = extract_thumbnails_from_file(path, dst=dst, padding=padding)
+        results[str(path)] = thumbnails
+    return results

@@ -169,6 +169,7 @@ def extract_from_url(url: str) -> Metadata:
 def extract_thumbnails_from_file(
     path: os.PathLike[str],
     dst: os.PathLike[str] | None = None,
+    original: os.PathLike[str] | None = None,
     padding: int = DEFAULT_PADDING,
 ) -> Sequence[Path]:
     """
@@ -178,6 +179,12 @@ def extract_thumbnails_from_file(
         dst (os.PathLike[str]): The destination directory for the thumbnails.
             If `None`, then a directory with the same name as the source TS PNG
             file will be created in the same directory as the TS PNG file.
+        original (os.PathLike[str], None): The path to the original image file.
+            If `None`, then the TS PNG will be used as the original image file. The
+            TS PNG can be a different size from the original image with inference
+            and include compression artifacts. If not `None`, then the thumbnails
+            are extracted from the original image based on the embedded annotations
+            in the TS PNG.
         padding (int): The space in pixels (px) between the bounding box of the
             annotation and the thumbnail image edges.
         path (str): Path to a file as a string.
@@ -195,14 +202,11 @@ def extract_thumbnails_from_file(
             break
     LOGGER.debug(f"{len(annotations)=}")
     LOGGER.debug(f"{fov=}")
-    src = Path(path)
-    LOGGER.debug(f"{src=}")
-    if dst is None:
-        dst_dir = src.parent.joinpath(src.stem)
+    if original is None:
+        src = Path(path)
     else:
-        dst_dir = Path(dst)
-    LOGGER.debug(f"{dst_dir=}")
-    os.makedirs(dst_dir, exist_ok=True)
+        src = Path(original)
+    LOGGER.debug(f"{src=}")
     im = Image.open(src)
     image_width_px, image_height_px = im.size
     LOGGER.debug(f"{image_height_px=}")
@@ -217,6 +221,12 @@ def extract_thumbnails_from_file(
             int(fov.height.n * image_height_px),
         )
     LOGGER.debug(f"{fov_xywh_px=}")
+    if dst is None:
+        dst_dir = src.parent.joinpath(src.stem)
+    else:
+        dst_dir = Path(dst)
+    LOGGER.debug(f"{dst_dir=}")
+    os.makedirs(dst_dir, exist_ok=True)
     dst_file_paths: list[Path] = []
     for annotation in annotations:
         LOGGER.debug(f"{annotation=}")
@@ -249,6 +259,7 @@ def extract_thumbnails_from_file(
 def extract_thumbnails_from_files(
     paths: Sequence[os.PathLike[str]],
     dst: os.PathLike[str] | None = None,
+    originals: Sequence[os.PathLike[str] | None] | None = None,
     padding: int = DEFAULT_PADDING,
 ) -> dict[str, Sequence[Path]]:
     """
@@ -258,6 +269,8 @@ def extract_thumbnails_from_files(
         dst (os.PathLike[str]): The destination directory for the thumbnails.
             If `None`, then a directory with the same name as the source TS PNG
             file will be created in the same directory as the TS PNG file.
+        originals (Sequence[os.PathLike[str], None], None): A list of paths to
+            the original image file instead of the TS PNG file.
         padding (int): The space in pixels (px) between the bounding box of the
             annotation and the thumbnail image edges.
         paths (Sequence[str]): The paths to files as a string
@@ -267,7 +280,13 @@ def extract_thumbnails_from_files(
         thumbnail image grouped by the path of the source TS PNG file.
     """
     results: dict[str, Sequence[Path]] = {}
-    for path in paths:
-        thumbnails = extract_thumbnails_from_file(path, dst=dst, padding=padding)
+    if originals is None:
+        orgs = [None for _ in range(len(paths))]
+    else:
+        orgs = originals
+    for path, original in zip(paths, orgs):
+        thumbnails = extract_thumbnails_from_file(
+            path, dst=dst, original=original, padding=padding
+        )
         results[str(path)] = thumbnails
     return results

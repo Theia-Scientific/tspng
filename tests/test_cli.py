@@ -96,6 +96,7 @@ def test_app_extract_thumbnails(example_file_1_path: Path, tmp_path: Path):
         ["extract", "thumbnails", "--output", str(tmp_path), str(example_file_1_path)],
     )
     assert result.exit_code == 0
+    assert len(result.stdout) > 0
 
 
 def test_app_implant(coco_json_path: Path, empty_png_path: Path):

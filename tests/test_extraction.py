@@ -11,6 +11,9 @@ from tspng.extraction import (
     extract_from_files,
     extract_from_folder,
     extract_from_url,
+    extract_thumbnails,
+    extract_thumbnails_from_file,
+    extract_thumbnails_from_files,
     PathDoesNotContainPngs,
 )
 from tspng.schema.data import Meta as Metadata
@@ -297,3 +300,8 @@ def test_extract_from_url_fails():
         _ = extract_from_url(
             "https://bounding-box-instructions.s3.amazonaws.com/example_file_4.ts.png"
         )
+
+
+def test_extract_thumbnails_with_file_path(example_file_1_path: Path, tmp_path: Path):
+    result = extract_thumbnails(example_file_1_path, dst=tmp_path)
+    assert len(result) > 0

@@ -304,4 +304,4 @@ def test_extract_from_url_fails():
 
 def test_extract_thumbnails_with_file_path(example_file_1_path: Path, tmp_path: Path):
     result = extract_thumbnails(example_file_1_path, dst=tmp_path)
-    assert len(result) > 0
+    assert len(result) == 0

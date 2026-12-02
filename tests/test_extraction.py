@@ -302,15 +302,20 @@ def test_extract_from_url_fails():
         )
 
 
-def test_extract_thumbnails_from_file(example_file_1_path: Path, tmp_path: Path):
+def test_extract_thumbnails_wiwth_file(example_file_1_path: Path, tmp_path: Path):
     result = extract_thumbnails(example_file_1_path, dst=tmp_path)
     assert len(result) == 0
 
 
-def test_extract_thumbnails_from_files(
+def test_extract_thumbnails_with_files(
     example_file_1_path: Path, example_file_2_path: Path, tmp_path: Path
 ):
     result = extract_thumbnails(
         [example_file_1_path, example_file_2_path], dst=tmp_path
     )
     assert len(result) == 2
+
+
+def test_extract_thumbnails_fails(tmp_path: Path):
+    with pytest.raises(TypeError):
+        _ = extract_thumbnails(tmp_path, dst=tmp_path)

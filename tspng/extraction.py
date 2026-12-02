@@ -198,7 +198,7 @@ def extract_thumbnails(
     Returns:
         (Sequence[Path]): A list of Paths to each thumbnail image.
     """
-    if isinstance(src, os.PathLike) and os.path.isfile(src):
+    if isinstance(src, Path) and os.path.isfile(src):
         return extract_thumbnails_from_file(
             src, dst=dst, dst_file_ext=dst_file_ext, original=original, padding=padding
         )

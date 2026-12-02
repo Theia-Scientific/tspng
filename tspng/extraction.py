@@ -211,7 +211,7 @@ def extract_thumbnails(
             padding=padding,
         )
     else:
-        msg = f"{src} is not a file or list of files."
+        msg = f"{src} is not a path to a file or list of paths to files."
         LOGGER.error(msg)
         raise TypeError(msg)
 

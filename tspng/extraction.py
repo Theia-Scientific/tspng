@@ -259,6 +259,8 @@ def extract_thumbnails_from_file(
     annotations: list[v2.Annotation] = []
     fov: v2.FieldOfView | None = None
     for embedded in metadata.embedded:
+        # TODO: Add v1 support. This will require calculating normalized units
+        # from the `bbox` field, which is in pixels.
         if isinstance(embedded.data, v2.Json):
             annotations.extend(embedded.data.annotations)
             fov = embedded.data.field_of_view

@@ -324,3 +324,8 @@ def test_extract_thumbnails_fails(tmp_path: Path):
 def test_extract_thumbnails_fails_path_exists(tmp_path: Path):
     with pytest.raises(FileNotFoundError):
         _ = extract_thumbnails_from_file(Path("/does/not/exist"), dst=tmp_path)
+
+
+def test_extract_thumbnails_fails_path_not_file(tmp_path: Path):
+    with pytest.raises(IsADirectoryError):
+        _ = extract_thumbnails_from_file(tmp_path)

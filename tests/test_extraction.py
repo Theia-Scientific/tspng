@@ -11,6 +11,9 @@ from tspng.extraction import (
     extract_from_files,
     extract_from_folder,
     extract_from_url,
+    extract_thumbnails,
+    extract_thumbnails_from_file,
+    extract_thumbnails_from_files,
     PathDoesNotContainPngs,
 )
 from tspng.schema.data import Meta as Metadata
@@ -297,3 +300,32 @@ def test_extract_from_url_fails():
         _ = extract_from_url(
             "https://bounding-box-instructions.s3.amazonaws.com/example_file_4.ts.png"
         )
+
+
+def test_extract_thumbnails_wiwth_file(example_file_1_path: Path, tmp_path: Path):
+    result = extract_thumbnails(example_file_1_path, dst=tmp_path)
+    assert len(result) == 0
+
+
+def test_extract_thumbnails_with_files(
+    example_file_1_path: Path, example_file_2_path: Path, tmp_path: Path
+):
+    result = extract_thumbnails(
+        [example_file_1_path, example_file_2_path], dst=tmp_path
+    )
+    assert len(result) == 2
+
+
+def test_extract_thumbnails_fails(tmp_path: Path):
+    with pytest.raises(TypeError):
+        _ = extract_thumbnails(tmp_path, dst=tmp_path)
+
+
+def test_extract_thumbnails_fails_path_exists(tmp_path: Path):
+    with pytest.raises(FileNotFoundError):
+        _ = extract_thumbnails_from_file(Path("/does/not/exist"), dst=tmp_path)
+
+
+def test_extract_thumbnails_fails_path_not_file(tmp_path: Path):
+    with pytest.raises(IsADirectoryError):
+        _ = extract_thumbnails_from_file(tmp_path)

@@ -1,5 +1,11 @@
 # Change Log
 
+## 2.2.0 (2026-12-04)
+
+### Features and enhancements
+
+- Added `py.typed` file ([#105](https://github.com/Theia-Scientific/tspng/pull/105))
+
 ## 2.1.0 (2026-11-06)
 
 ### Features and enhancements

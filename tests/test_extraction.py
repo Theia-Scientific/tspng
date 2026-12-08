@@ -4,6 +4,7 @@ import pytest
 
 from io import BytesIO
 from pathlib import Path
+from PIL import Image
 from tspng.extraction import (
     extract,
     extract_from_bytes,
@@ -16,14 +17,27 @@ from tspng.extraction import (
     extract_thumbnails_from_files,
     PathDoesNotContainPngs,
 )
-from tspng.schema.data import Meta as Metadata
-from tspng.schema.ts import MIME_TYPE as TS_MIME_TYPE, v1
+from tspng.implantation import implant
+from tspng.schema.data import Embedded, Meta as Metadata
+from tspng.schema.ts import MIME_TYPE as TS_MIME_TYPE, v1, v2
 from urllib.error import HTTPError
 
 
 @pytest.fixture
 def example_file_1_url() -> str:
     return "https://bounding-box-instructions.s3.amazonaws.com/example_file_1.ts.png"
+
+
+@pytest.fixture
+def bus_ts_png(bus_jpeg_path: Path, bus_ts_v2_json_path: Path, tmp_path: Path) -> Path:
+    dst = tmp_path.joinpath("bus.ts.png")
+    implant(Embedded.load(bus_ts_v2_json_path), bus_jpeg_path, dst)
+    result = extract(dst)
+    assert isinstance(result, Metadata)
+    assert len(result.embedded) == 1
+    assert result.embedded[0].mime_type == TS_MIME_TYPE
+    assert isinstance(result.embedded[0].data, v2.Json)
+    return dst
 
 
 def test_extract_with_file_path(example_file_1_path: Path):
@@ -302,9 +316,9 @@ def test_extract_from_url_fails():
         )
 
 
-def test_extract_thumbnails_wiwth_file(example_file_1_path: Path, tmp_path: Path):
-    result = extract_thumbnails(example_file_1_path, dst=tmp_path)
-    assert len(result) == 0
+def test_extract_thumbnails_with_file(bus_ts_png: Path, tmp_path: Path):
+    result = extract_thumbnails(bus_ts_png, dst=tmp_path)
+    assert len(result) == 5
 
 
 def test_extract_thumbnails_with_files(

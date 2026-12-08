@@ -343,3 +343,10 @@ def test_extract_thumbnails_fails_path_exists(tmp_path: Path):
 def test_extract_thumbnails_fails_path_not_file(tmp_path: Path):
     with pytest.raises(IsADirectoryError):
         _ = extract_thumbnails_from_file(tmp_path)
+
+
+def test_extract_thumbnails_with_original(
+    bus_ts_png: Path, bus_jpeg_path: Path, tmp_path: Path
+):
+    result = extract_thumbnails(bus_ts_png, dst=tmp_path, original=bus_jpeg_path)
+    assert len(result) == 5

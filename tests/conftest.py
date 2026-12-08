@@ -12,13 +12,23 @@ def assets_directory_path(request) -> Path:
 
 
 @pytest.fixture
-def example_file_1_path(assets_directory_path) -> Path:
+def example_file_1_path(assets_directory_path: Path) -> Path:
     return assets_directory_path.joinpath("example_file_1.ts.png")
 
 
 @pytest.fixture
-def example_file_2_path(assets_directory_path) -> Path:
+def example_file_2_path(assets_directory_path: Path) -> Path:
     return assets_directory_path.joinpath("example_file_2.ts.png")
+
+
+@pytest.fixture
+def bus_jpeg_path(assets_directory_path: Path) -> Path:
+    return assets_directory_path.joinpath("bus.jpg")
+
+
+@pytest.fixture
+def bus_ts_v2_json_path(assets_directory_path: Path) -> Path:
+    return assets_directory_path.joinpath("ts_v2_bus.json")
 
 
 @pytest.fixture

@@ -7,6 +7,7 @@ from PIL import Image
 from tspng.implantation import implant, implant_into_bytes, implant_into_file
 from tspng.extraction import extract
 from tspng.schema import coco, text
+from tspng.schema.ts import MIME_TYPE as TS_MIME_TYPE, v2
 from tspng.schema.data import Embedded, Meta as Metadata
 
 
@@ -94,3 +95,13 @@ def test_implant_into_file(coco_json_path: Path, empty_png_path: Path, tmp_path:
     assert len(result.embedded) == 1
     assert result.embedded[0].mime_type == coco.MIME_TYPE
     assert isinstance(result.embedded[0].data, coco.Json)
+
+
+def test_bus_ts_png(bus_jpeg_path: Path, bus_ts_v2_json_path: Path, tmp_path: Path):
+    dst = tmp_path.joinpath("bus.ts.png")
+    implant(Embedded.load(bus_ts_v2_json_path), bus_jpeg_path, dst)
+    result = extract(dst)
+    assert isinstance(result, Metadata)
+    assert len(result.embedded) == 1
+    assert result.embedded[0].mime_type == TS_MIME_TYPE
+    assert isinstance(result.embedded[0].data, v2.Json)

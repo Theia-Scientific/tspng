@@ -4,7 +4,6 @@ import pytest
 
 from io import BytesIO
 from pathlib import Path
-from PIL import Image
 from tspng.extraction import (
     extract,
     extract_from_bytes,
@@ -355,3 +354,12 @@ def test_extract_thumbnails_with_original(
 def test_extract_thumbnails_from_file_with_empty_dst(bus_ts_png: Path):
     result = extract_thumbnails(bus_ts_png, dst=None)
     assert len(result) == 5
+
+
+def test_extract_thumbnails_from_files_with_originals(
+    bus_ts_png: Path, bus_jpeg_path: Path, tmp_path: Path
+):
+    result = extract_thumbnails_from_files(
+        [bus_ts_png], dst=tmp_path, originals=[bus_jpeg_path]
+    )
+    assert len(result) == 1

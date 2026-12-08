@@ -20,6 +20,16 @@ class Annotation(BaseModel):
     x: Number
     y: Number
 
+    @property
+    def id(self) -> str:
+        if self.tracking_id is None:
+            if self.index is None:
+                return self.uuid
+            else:
+                return str(self.index)
+        else:
+            return str(self.tracking_id)
+
 
 class Class(BaseModel):
     id: int
@@ -95,6 +105,6 @@ class Json(BaseModel):
     image: Image
     model: Model
     rulers: list[Ruler] = []
-    scale_bar: ScaleBar | None
+    scale_bar: ScaleBar | None = None
     units: Units
     version: Literal["2.0"] = "2.0"

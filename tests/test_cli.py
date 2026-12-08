@@ -32,8 +32,8 @@ def test_app_version():
     assert f"{__app_name__} {version}" in result.stdout
 
 
-def test_app_extract(example_file_1_path: Path):
-    result = runner.invoke(app, ["extract", str(example_file_1_path)])
+def test_app_extract_data(example_file_1_path: Path):
+    result = runner.invoke(app, ["extract", "data", str(example_file_1_path)])
     assert result.exit_code == 0
     assert len(result.stdout) > 0
     metadata = Metadata.model_validate_json(result.stdout)
@@ -50,13 +50,13 @@ def test_app_extract(example_file_1_path: Path):
     assert isinstance(metadata.embedded[0].data, v1.Json)
 
 
-def test_app_extract_multiple_files(
+def test_app_extract_data_multiple_files(
     example_file_1_path: Path, example_file_2_path: Path
 ):
     example_file_1_str = str(example_file_1_path)
     example_file_2_str = str(example_file_2_path)
     result = runner.invoke(
-        app, ["extract", str(example_file_1_path), str(example_file_2_path)]
+        app, ["extract", "data", str(example_file_1_path), str(example_file_2_path)]
     )
     assert result.exit_code == 0
     assert len(result.stdout) > 0
@@ -88,6 +88,15 @@ def test_app_extract_multiple_files(
     assert len(example_file_2_result.embedded) == 1
     assert example_file_2_result.embedded[0].mime_type == TS_MIME_TYPE
     assert isinstance(example_file_2_result.embedded[0].data, v1.Json)
+
+
+def test_app_extract_thumbnails(example_file_1_path: Path, tmp_path: Path):
+    result = runner.invoke(
+        app,
+        ["extract", "thumbnails", "--output", str(tmp_path), str(example_file_1_path)],
+    )
+    assert result.exit_code == 0
+    assert len(result.stdout) > 0
 
 
 def test_app_implant(coco_json_path: Path, empty_png_path: Path):

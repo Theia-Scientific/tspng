@@ -20,7 +20,7 @@ def implant(
 
     Parameters:
         data (Metadata, str, os.PathLike, bytes): Dictionary-like object to
-            implant in an image or the path to a file to load or a bytes.
+            implant in an image or the path to a file to load.
         src (str, path, io.BytesIO, Image.Image): The source image.
         dst (str, path, io.BytesIO): The destination image.
     """

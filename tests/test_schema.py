@@ -622,3 +622,30 @@ def test_ts_v2_annotation_id():
         y=v2.Number(e=0.0, n=0.0, px=0),
     )
     assert tracking_annotation.id == str(1234)
+
+
+def test_embedded_bus_ts_v2_json(bus_ts_v2_json_path: Path):
+    with open(bus_ts_v2_json_path) as f:
+        data = json.load(f)
+    embedded: dict[str, dict[str, Any] | str] = {
+        "data": data,
+        "mime_type": TS_MIME_TYPE,
+    }
+    result = Embedded.model_validate(embedded)
+    assert isinstance(result, Embedded)
+    assert result.mime_type == TS_MIME_TYPE
+    assert isinstance(result.data, v2.Json)
+    assert result.text == result.data.model_dump_json()
+    assert result.ext == TS_FILE_EXT
+    result = Embedded(data=data, mime_type=TS_MIME_TYPE)
+    assert isinstance(result, Embedded)
+    assert result.mime_type == TS_MIME_TYPE
+    assert isinstance(result.data, v2.Json)
+    assert result.text == result.data.model_dump_json()
+    assert result.ext == TS_FILE_EXT
+    result = Embedded(data=data)
+    assert isinstance(result, Embedded)
+    assert result.mime_type == TS_MIME_TYPE
+    assert isinstance(result.data, v2.Json)
+    assert result.text == result.data.model_dump_json()
+    assert result.ext == TS_FILE_EXT

@@ -318,6 +318,29 @@ def test_extract_from_url_fails():
 def test_extract_thumbnails_with_file(bus_ts_png: Path, tmp_path: Path):
     result = extract_thumbnails(bus_ts_png, dst=tmp_path)
     assert len(result) == 5
+    assert isinstance(result, list)
+    assert len(result) == 5
+    expected_dst = bus_ts_png.parent
+    thumbnail_1 = expected_dst.joinpath("1.png")
+    assert result[0] == thumbnail_1
+    assert thumbnail_1.exists
+    assert thumbnail_1.is_file
+    thumbnail_2 = expected_dst.joinpath("2.png")
+    assert result[1] == thumbnail_2
+    assert thumbnail_2.exists
+    assert thumbnail_2.is_file
+    thumbnail_3 = expected_dst.joinpath("3.png")
+    assert result[2] == thumbnail_3
+    assert thumbnail_3.exists
+    assert thumbnail_3.is_file
+    thumbnail_4 = expected_dst.joinpath("4.png")
+    assert result[3] == thumbnail_4
+    assert thumbnail_4.exists
+    assert thumbnail_4.is_file
+    thumbnail_5 = expected_dst.joinpath("5.png")
+    assert result[4] == thumbnail_5
+    assert thumbnail_5.exists
+    assert thumbnail_5.is_file
 
 
 def test_extract_thumbnails_with_files(
@@ -326,7 +349,10 @@ def test_extract_thumbnails_with_files(
     result = extract_thumbnails(
         [example_file_1_path, example_file_2_path], dst=tmp_path
     )
+    assert isinstance(result, dict)
     assert len(result) == 2
+    assert str(example_file_1_path) in result
+    assert str(example_file_2_path) in result
 
 
 def test_extract_thumbnails_fails(tmp_path: Path):
@@ -348,12 +374,56 @@ def test_extract_thumbnails_with_original(
     bus_ts_png: Path, bus_jpeg_path: Path, tmp_path: Path
 ):
     result = extract_thumbnails(bus_ts_png, dst=tmp_path, original=bus_jpeg_path)
+    assert isinstance(result, list)
     assert len(result) == 5
+    expected_dst = bus_ts_png.parent
+    thumbnail_1 = expected_dst.joinpath("1.png")
+    assert result[0] == thumbnail_1
+    assert thumbnail_1.exists
+    assert thumbnail_1.is_file
+    thumbnail_2 = expected_dst.joinpath("2.png")
+    assert result[1] == thumbnail_2
+    assert thumbnail_2.exists
+    assert thumbnail_2.is_file
+    thumbnail_3 = expected_dst.joinpath("3.png")
+    assert result[2] == thumbnail_3
+    assert thumbnail_3.exists
+    assert thumbnail_3.is_file
+    thumbnail_4 = expected_dst.joinpath("4.png")
+    assert result[3] == thumbnail_4
+    assert thumbnail_4.exists
+    assert thumbnail_4.is_file
+    thumbnail_5 = expected_dst.joinpath("5.png")
+    assert result[4] == thumbnail_5
+    assert thumbnail_5.exists
+    assert thumbnail_5.is_file
 
 
 def test_extract_thumbnails_from_file_with_empty_dst(bus_ts_png: Path):
     result = extract_thumbnails(bus_ts_png, dst=None)
+    assert isinstance(result, list)
     assert len(result) == 5
+    expected_dst = bus_ts_png.parent.joinpath("bus")
+    thumbnail_1 = expected_dst.joinpath("1.png")
+    assert result[0] == thumbnail_1
+    assert thumbnail_1.exists
+    assert thumbnail_1.is_file
+    thumbnail_2 = expected_dst.joinpath("2.png")
+    assert result[1] == thumbnail_2
+    assert thumbnail_2.exists
+    assert thumbnail_2.is_file
+    thumbnail_3 = expected_dst.joinpath("3.png")
+    assert result[2] == thumbnail_3
+    assert thumbnail_3.exists
+    assert thumbnail_3.is_file
+    thumbnail_4 = expected_dst.joinpath("4.png")
+    assert result[3] == thumbnail_4
+    assert thumbnail_4.exists
+    assert thumbnail_4.is_file
+    thumbnail_5 = expected_dst.joinpath("5.png")
+    assert result[4] == thumbnail_5
+    assert thumbnail_5.exists
+    assert thumbnail_5.is_file
 
 
 def test_extract_thumbnails_from_files_with_originals(
@@ -362,4 +432,29 @@ def test_extract_thumbnails_from_files_with_originals(
     result = extract_thumbnails_from_files(
         [bus_ts_png], dst=tmp_path, originals=[bus_jpeg_path]
     )
+    assert isinstance(result, dict)
     assert len(result) == 1
+    bus_ts_png_key = str(bus_ts_png)
+    assert bus_ts_png_key in result
+    assert len(result[bus_ts_png_key]) == 5
+    expected_dst = bus_ts_png.parent
+    thumbnail_1 = expected_dst.joinpath("1.png")
+    assert result[bus_ts_png_key][0] == thumbnail_1
+    assert thumbnail_1.exists
+    assert thumbnail_1.is_file
+    thumbnail_2 = expected_dst.joinpath("2.png")
+    assert result[bus_ts_png_key][1] == thumbnail_2
+    assert thumbnail_2.exists
+    assert thumbnail_2.is_file
+    thumbnail_3 = expected_dst.joinpath("3.png")
+    assert result[bus_ts_png_key][2] == thumbnail_3
+    assert thumbnail_3.exists
+    assert thumbnail_3.is_file
+    thumbnail_4 = expected_dst.joinpath("4.png")
+    assert result[bus_ts_png_key][3] == thumbnail_4
+    assert thumbnail_4.exists
+    assert thumbnail_4.is_file
+    thumbnail_5 = expected_dst.joinpath("5.png")
+    assert result[bus_ts_png_key][4] == thumbnail_5
+    assert thumbnail_5.exists
+    assert thumbnail_5.is_file

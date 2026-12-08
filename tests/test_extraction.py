@@ -350,3 +350,8 @@ def test_extract_thumbnails_with_original(
 ):
     result = extract_thumbnails(bus_ts_png, dst=tmp_path, original=bus_jpeg_path)
     assert len(result) == 5
+
+
+def test_extract_thumbnails_from_file_with_empty_dst(bus_ts_png: Path):
+    result = extract_thumbnails(bus_ts_png, dst=None)
+    assert len(result) == 5

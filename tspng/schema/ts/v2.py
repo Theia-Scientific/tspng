@@ -105,6 +105,6 @@ class Json(BaseModel):
     image: Image
     model: Model
     rulers: list[Ruler] = []
-    scale_bar: ScaleBar | None
+    scale_bar: ScaleBar | None = None
     units: Units
     version: Literal["2.0"] = "2.0"
